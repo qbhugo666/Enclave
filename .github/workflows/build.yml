@@ -1,0 +1,34 @@
+name: Windows build and tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Android photo helper toolchain
+        shell: pwsh
+        run: |
+          & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "platforms;android-35" "build-tools;35.0.0"
+      - name: Verify dependencies and build
+        shell: pwsh
+        run: ./scripts/prepare-android.ps1
+      - name: Build optional Android share target
+        shell: pwsh
+        run: ./scripts/build-android.ps1
+      - name: Test
+        shell: pwsh
+        run: ./scripts/test.ps1
+      - name: Xiaomi gallery drag handoff (simulated)
+        shell: powershell
+        run: ./scripts/test-photo-grid.ps1 -Frontend 'artifacts/build/飞地Enclave.exe'
+      - name: Runtime handoff
+        shell: pwsh
+        run: ./scripts/test-runtime.ps1 -Frontend 'artifacts/build/飞地Enclave.exe' -Samples 1
+      - name: iPhone connection and local preview protocol
+        shell: pwsh
+        run: ./scripts/test-ios-reconnect.ps1 -Dotnet (Get-Command dotnet.exe).Source -Frontend 'artifacts/build/飞地Enclave.exe'

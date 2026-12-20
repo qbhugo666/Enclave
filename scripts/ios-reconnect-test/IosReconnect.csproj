@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>IosReconnectTest</StartupObject>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EngineSource Condition="'$(EngineSource)' == ''">../../integrations/iphone/EnclaveEngine.cs</EngineSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(EngineSource)" Link="EnclaveEngine.cs" />
+    <Compile Include="../../integrations/iphone/EnclaveDirectDisplay.cs" Link="EnclaveDirectDisplay.cs" />
+    <Compile Include="../../integrations/iphone/EnclaveOneTap.cs" Link="EnclaveOneTap.cs" />
+    <Compile Include="../../integrations/iphone/EnclaveUsbCaptureSetup.cs" Link="EnclaveUsbCaptureSetup.cs" />
+    <Compile Include="../../integrations/iphone/EnclaveLaunch.cs" Link="EnclaveLaunch.cs" />
+    <Compile Include="../../integrations/iphone/EnclavePhoneBindings.cs" Link="EnclavePhoneBindings.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="!Exists('../../integrations/iphone/EnclavePhoneBindings.cs')">
+    <Compile Remove="../../integrations/iphone/EnclavePhoneBindings.cs" />
+  </ItemGroup>
+</Project>

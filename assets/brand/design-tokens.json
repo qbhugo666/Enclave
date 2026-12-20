@@ -1,0 +1,107 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "product": "飞地 / Enclave",
+    "version": "1.0.0",
+    "updated": "2026-11-07",
+    "logoMasterStatus": "APPROVED RASTER REFERENCE; traced SVG draft pending human optical review",
+    "logoReference": "assets/source/approved-logo-original.png",
+    "rule": "Logo geometry is LOCKED; variants may change fill colors only."
+  },
+  "color": {
+    "brand": {
+      "ink": "#111111",
+      "paper": "#FFFFFF",
+      "coolPaper": "#F7F7F5",
+      "graphiteBrown": "#292724",
+      "mineralTaupe": "#70675E"
+    },
+    "light": {
+      "background": "#F7F7F5",
+      "surface": "#FFFFFF",
+      "surfaceMuted": "#F0F0EE",
+      "textPrimary": "#111111",
+      "textSecondary": "#595956",
+      "border": "#DCDCD8",
+      "focus": "#4F625D",
+      "disabled": "#A1A19D"
+    },
+    "dark": {
+      "background": "#111111",
+      "surface": "#1C1C1B",
+      "surfaceMuted": "#262624",
+      "textPrimary": "#F7F7F5",
+      "textSecondary": "#BDBDB7",
+      "border": "#41413F",
+      "focus": "#B5C6BF",
+      "disabled": "#72726E"
+    },
+    "status": {
+      "success": "#447A60",
+      "warning": "#A47736",
+      "danger": "#A64A45",
+      "info": "#456F8B"
+    }
+  },
+  "space": {
+    "0": 0,
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48,
+    "16": 64
+  },
+  "radius": {
+    "xs": 6,
+    "sm": 9,
+    "md": 12,
+    "lg": 16,
+    "xl": 22,
+    "window": 20,
+    "pill": 999
+  },
+  "typography": {
+    "ui": "Inter, \"Segoe UI Variable\", \"Segoe UI\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+    "chinese": "\"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+    "size": {
+      "caption": 12,
+      "bodySmall": 13,
+      "body": 14,
+      "bodyLarge": 16,
+      "titleSmall": 18,
+      "title": 24,
+      "display": 34
+    },
+    "lineHeight": {
+      "compact": 1.35,
+      "normal": 1.55,
+      "relaxed": 1.7
+    }
+  },
+  "controls": {
+    "heightSm": 32,
+    "heightMd": 40,
+    "heightLg": 48,
+    "minPointerTarget": 40,
+    "minTouchTarget": 44,
+    "borderWidth": 1,
+    "focusRing": 2
+  },
+  "motion": {
+    "fastMs": 120,
+    "normalMs": 180,
+    "slowMs": 240,
+    "easing": "cubic-bezier(.2,.8,.2,1)",
+    "reducedMotion": "disabled"
+  },
+  "elevation": {
+    "base": "none",
+    "floatingLight": "0 8px 28px rgba(17,17,17,.07)",
+    "floatingDark": "0 8px 28px rgba(0,0,0,.22)"
+  }
+}

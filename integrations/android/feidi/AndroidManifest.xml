@@ -1,0 +1,22 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.feidi.enclave">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application android:label="飞地" android:icon="@drawable/brand" android:allowBackup="false"
+        android:theme="@style/Feidi" android:supportsRtl="true">
+        <activity android:name=".Home" android:exported="true" android:resizeableActivity="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Edge" android:theme="@style/Edge" android:exported="true"
+            android:permission="android.permission.DUMP" android:launchMode="singleTask"
+            android:taskAffinity="cn.feidi.enclave.edge" android:excludeFromRecents="true" />
+        <provider android:name=".Channel" android:authorities="cn.feidi.enclave.link"
+            android:exported="true" android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

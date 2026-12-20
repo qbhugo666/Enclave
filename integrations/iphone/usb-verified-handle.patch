@@ -1,0 +1,354 @@
+--- a/src/Core/src/Transport/QtUsbTransport.h
++++ b/src/Core/src/Transport/QtUsbTransport.h
+@@ -3,6 +3,7 @@
+ #include <libusb.h>
+ 
+ #include <cstdint>
++#include <memory>
+ #include <optional>
+ #include <span>
+ #include <stdexcept>
+@@ -136,6 +137,14 @@
+     [[nodiscard]] bool using_usbdk() const noexcept { return using_usbdk_; }
+ 
+ private:
++    // UsbDk redirects the whole device on open. Closing a successful probe
++    // and opening the same phone again can race Windows re-enumeration.
++    friend class QtUsbConnection;
++    mutable std::unique_ptr<libusb_device_handle, decltype(&libusb_close)>
++        verified_{nullptr, &libusb_close};
++    mutable AppleUsbDevice verified_info_;
++    libusb_device_handle* take_verified(const AppleUsbIdentity& identity, AppleUsbDevice& info);
++    libusb_device_handle* open_for_switch(const AppleUsbIdentity& identity);
+     libusb_context* context_{};
+     bool using_usbdk_{};
+ };
+--- a/src/Core/src/Transport/QtUsbTransport.cpp
++++ b/src/Core/src/Transport/QtUsbTransport.cpp
+@@ -130,7 +130,10 @@
+     }
+ }
+ 
+-std::string serial_for(libusb_device* device, const libusb_device_descriptor& descriptor, bool& can_open) {
++using UsbHandle = std::unique_ptr<libusb_device_handle, decltype(&libusb_close)>;
++
++std::string serial_for(libusb_device* device, const libusb_device_descriptor& descriptor,
++    bool& can_open, UsbHandle* keep = nullptr) {
+     if (descriptor.iSerialNumber == 0) return {};
+     libusb_device_handle* handle{};
+     const int open_result = libusb_open(device, &handle);
+@@ -139,7 +142,9 @@
+     std::unique_ptr<libusb_device_handle, decltype(&libusb_close)> guard(handle, &libusb_close);
+     unsigned char buffer[256]{};
+     const int length = libusb_get_string_descriptor_ascii(handle, descriptor.iSerialNumber, buffer, sizeof(buffer));
+-    return length > 0 ? std::string(reinterpret_cast<char*>(buffer), static_cast<std::size_t>(length)) : std::string{};
++    if (length <= 0) return {};
++    if (keep) *keep = std::move(guard);
++    return std::string(reinterpret_cast<char*>(buffer), static_cast<std::size_t>(length));
+ }
+ 
+ void populate_active_configuration(libusb_device* device,
+@@ -157,7 +162,8 @@
+ 
+ libusb_device* find_device(const QtUsbContext& context,
+     const AppleUsbIdentity& identity, AppleUsbDevice& info,
+-    bool require_quicktime = false) {
++    bool require_quicktime = false, UsbHandle* keep = nullptr) {
++    UsbHandle verified(nullptr, &libusb_close);
+     libusb_device** raw_devices{};
+     const auto count = libusb_get_device_list(context.native(), &raw_devices);
+     if (count < 0) throw UsbError("libusb_get_device_list", static_cast<int>(count));
+@@ -193,6 +199,10 @@
+     // first exact serial match. This avoids reopening unrelated phones and
+     // preserves a fallback for devices whose PID changed after re-enumeration.
+     auto selection = select_apple_usb_device(candidates, identity, false);
++    // A device returning on the same port is not proof of its identity.
++    // With UsbDk the first open must verify the serial AND stay open.
++    if (keep && !identity.serial.empty() &&
++        selection.match_kind == AppleUsbMatchKind::Topology) selection = {};
+     if (!selection.index) {
+         std::vector<std::size_t> probe_order(candidates.size());
+         for (std::size_t index{}; index < candidates.size(); ++index)
+@@ -208,11 +218,14 @@
+         for (const auto index : probe_order) {
+             if (!candidates[index].serial.empty()) continue;
+             bool can_open{};
++            UsbHandle probe(nullptr, &libusb_close);
+             candidates[index].serial = serial_for(candidate_devices[index],
+-                candidate_descriptors[index], can_open);
++                candidate_descriptors[index], can_open, keep ? &probe : nullptr);
+             candidates[index].can_open = can_open;
+             if (apple_usb_serial_equal(candidates[index].serial,
+                     identity.serial)) {
++                if (!identity.serial.empty() && !candidates[index].serial.empty())
++                    verified = std::move(probe);
+                 selection.index = index;
+                 selection.match_kind = AppleUsbMatchKind::Serial;
+                 break;
+@@ -232,9 +245,19 @@
+         selected_info.mux_endpoints.configuration != 0;
+     selected_info.quicktime_configuration =
+         selected_info.quicktime_endpoints.configuration != 0;
+-    populate_active_configuration(candidate_devices[selected_index], selected_info);
++    if (verified) {
++        int configuration{};
++        if (libusb_get_configuration(verified.get(), &configuration) == LIBUSB_SUCCESS &&
++            configuration >= 0 && configuration <= 0xff) {
++            selected_info.active_configuration = static_cast<std::uint8_t>(configuration);
++            selected_info.active_configuration_known = true;
++        }
++    } else {
++        populate_active_configuration(candidate_devices[selected_index], selected_info);
++    }
+     if (require_quicktime && !selected_info.quicktime_configuration)
+         return nullptr;
++    if (keep) *keep = std::move(verified);
+     info = std::move(selected_info);
+     libusb_ref_device(candidate_devices[selected_index]);
+     return candidate_devices[selected_index];
+@@ -259,7 +282,22 @@
+     }
+ }
+ 
+-QtUsbContext::~QtUsbContext() { if (context_) libusb_exit(context_); }
++QtUsbContext::~QtUsbContext() {
++    verified_.reset();
++    if (context_) libusb_exit(context_);
++}
++
++libusb_device_handle* QtUsbContext::take_verified(const AppleUsbIdentity& identity,
++    AppleUsbDevice& info) {
++    if (!verified_) return nullptr;
++    if (identity.serial.empty() || verified_info_.serial.empty() ||
++        !apple_usb_serial_equal(identity.serial, verified_info_.serial) ||
++        (!identity.topology_id.empty() && !verified_info_.topology_id.empty() &&
++         identity.topology_id != verified_info_.topology_id))
++        throw std::runtime_error("USB selection changed before capture");
++    info = std::move(verified_info_);
++    return verified_.release();
++}
+ 
+ std::vector<AppleUsbDevice> QtUsbContext::enumerate() const {
+     libusb_device** raw_devices{};
+@@ -294,14 +332,16 @@
+ std::optional<AppleUsbDevice> QtUsbContext::find_apple_device(
+     const AppleUsbIdentity& identity, bool require_quicktime) const {
+     AppleUsbDevice info;
++    verified_.reset();
+     libusb_device* device = find_device(*this, identity, info,
+-        require_quicktime);
++        require_quicktime, using_usbdk_ ? &verified_ : nullptr);
+     auto unref = [](libusb_device* d) noexcept {
+         if (d) libusb_unref_device(d);
+     };
+     std::unique_ptr<libusb_device, decltype(unref)> guard(device, unref);
+     if (!device)
+         return std::nullopt;
++    if (verified_) verified_info_ = info;
+     return info;
+ }
+ 
+@@ -354,18 +394,27 @@
+         AppleUsbIdentity{.serial = serial});
+ }
+ 
++libusb_device_handle* QtUsbContext::open_for_switch(const AppleUsbIdentity& identity) {
++    AppleUsbDevice info;
++    UsbHandle handle(take_verified(identity, info), &libusb_close);
++    if (!handle) {
++        auto* device = find_device(*this, identity, info, false, using_usbdk_ ? &handle : nullptr);
++        if (!device) throw std::runtime_error("Apple USB device not found by serial or physical port");
++        std::unique_ptr<libusb_device, decltype(&libusb_unref_device)> guard(device, &libusb_unref_device);
++        if (!handle) {
++            libusb_device_handle* opened{};
++            const int result = libusb_open(device, &opened);
++            if (result != LIBUSB_SUCCESS) throw UsbError("libusb_open", result);
++            handle.reset(opened);
++        }
++    }
++    return handle.release();
++}
++
+ bool QtUsbConnection::enable_quicktime_configuration(QtUsbContext& context,
+     const AppleUsbIdentity& identity) {
+-    AppleUsbDevice info;
+-    libusb_device* device = find_device(context, identity, info);
+-    if (!device)
+-        throw std::runtime_error("Apple USB device not found by serial or physical port");
+-    std::unique_ptr<libusb_device, decltype(&libusb_unref_device)> device_guard(device, &libusb_unref_device);
+-    libusb_device_handle* handle{};
+-    const int open_result = libusb_open(device, &handle);
+-    if (open_result != LIBUSB_SUCCESS) throw UsbError("libusb_open", open_result);
+-    std::unique_ptr<libusb_device_handle, decltype(&libusb_close)> handle_guard(handle, &libusb_close);
+-    const int result = libusb_control_transfer(handle,
++    UsbHandle handle(context.open_for_switch(identity), &libusb_close);
++    const int result = libusb_control_transfer(handle.get(),
+         static_cast<std::uint8_t>(LIBUSB_ENDPOINT_OUT) |
+             static_cast<std::uint8_t>(LIBUSB_REQUEST_TYPE_VENDOR) |
+             static_cast<std::uint8_t>(LIBUSB_RECIPIENT_DEVICE),
+@@ -382,8 +431,10 @@
+ QtUsbConnection QtUsbConnection::open_quicktime(QtUsbContext& context,
+     const AppleUsbIdentity& identity, bool allow_conventional_fallback) {
+     AppleUsbDevice info;
+-    libusb_device* device = find_device(context, identity, info);
+-    if (!device)
++    UsbHandle handle(context.take_verified(identity, info), &libusb_close);
++    libusb_device* device = handle ? nullptr :
++        find_device(context, identity, info, false, context.using_usbdk() ? &handle : nullptr);
++    if (!handle && !device)
+         throw std::runtime_error("Apple USB device not found by serial or physical port");
+     std::unique_ptr<libusb_device, decltype(&libusb_unref_device)> device_guard(device, &libusb_unref_device);
+     const bool descriptor_quicktime = info.quicktime_configuration;
+@@ -396,8 +447,11 @@
+         throw std::runtime_error("Apple device has no QuickTime 0x2A USB interface");
+ 
+     QtUsbConnection result;
+-    const int open_result = libusb_open(device, &result.handle_);
+-    if (open_result != LIBUSB_SUCCESS) throw UsbError("libusb_open", open_result);
++    result.handle_ = handle.release();
++    if (!result.handle_) {
++        const int open_result = libusb_open(device, &result.handle_);
++        if (open_result != LIBUSB_SUCCESS) throw UsbError("libusb_open", open_result);
++    }
+     result.endpoints_ = info.quicktime_endpoints;
+     int claim_result = libusb_claim_interface(result.handle_,
+         result.endpoints_.interface_number);
+@@ -428,18 +482,8 @@
+ 
+ bool QtUsbConnection::disable_quicktime_configuration(QtUsbContext& context,
+     const AppleUsbIdentity& identity) {
+-    AppleUsbDevice info;
+-    libusb_device* device = find_device(context, identity, info);
+-    if (!device)
+-        throw std::runtime_error("Apple USB device not found by serial or physical port");
+-    std::unique_ptr<libusb_device, decltype(&libusb_unref_device)> device_guard(
+-        device, &libusb_unref_device);
+-    libusb_device_handle* handle{};
+-    const int open_result = libusb_open(device, &handle);
+-    if (open_result != LIBUSB_SUCCESS) throw UsbError("libusb_open", open_result);
+-    std::unique_ptr<libusb_device_handle, decltype(&libusb_close)> handle_guard(
+-        handle, &libusb_close);
+-    const int result = libusb_control_transfer(handle,
++    UsbHandle handle(context.open_for_switch(identity), &libusb_close);
++    const int result = libusb_control_transfer(handle.get(),
+         static_cast<std::uint8_t>(LIBUSB_ENDPOINT_OUT) |
+             static_cast<std::uint8_t>(LIBUSB_REQUEST_TYPE_VENDOR) |
+             static_cast<std::uint8_t>(LIBUSB_RECIPIENT_DEVICE),
+--- a/src/Core/src/Capture/CaptureSession.h
++++ b/src/Core/src/Capture/CaptureSession.h
+@@ -25,6 +25,7 @@
+ 
+ namespace iPhoneMirror::transport {
+ struct AppleUsbDevice;
++class QtUsbContext;
+ }
+ 
+ namespace iPhoneMirror::capture {
+@@ -318,6 +319,7 @@
+     // Reuse that descriptor in the worker so startup does not immediately
+     // enumerate and open every Apple device a second time.
+     std::unique_ptr<transport::AppleUsbDevice> preflight_device_;
++    std::unique_ptr<transport::QtUsbContext> preflight_context_;
+     // A process-wide binary semaphore is acquired by start() and released by
+     // the worker after the first media sample or on every failure path. The
+     // flag makes the cross-thread release idempotent.
+--- a/src/Core/src/Capture/CaptureSession.cpp
++++ b/src/Core/src/Capture/CaptureSession.cpp
+@@ -838,6 +838,7 @@
+     acquire_usb_transition_gate();
+     try {
+         preflight_device_.reset();
++        preflight_context_.reset();
+         const auto filter_safety =
+             device::inspect_apple_usb_filter_stack(serial_);
+         if (filter_safety.safety != device::AppleUsbFilterSafety::Safe) {
+@@ -944,8 +945,8 @@
+ 
+             const bool candidate_uses_usbdk = backend == UsbBackend::UsbDk;
+             try {
+-                transport::QtUsbContext context(candidate_uses_usbdk);
+-                const auto device = find_device(context, requested_identity);
++                auto context = std::make_unique<transport::QtUsbContext>(candidate_uses_usbdk);
++                const auto device = find_device(*context, requested_identity);
+                 if (!device) {
+                     failure = std::format("{} cannot find the selected iPhone", backend_name(backend));
+                     record_backend(backend, "target_not_found");
+@@ -959,6 +960,7 @@
+                 usb_backend_ = backend;
+                 selected_device =
+                     std::make_unique<transport::AppleUsbDevice>(*device);
++                if (candidate_uses_usbdk) preflight_context_ = std::move(context);
+                 ready = true;
+                 record_backend(backend, std::format(
+                     "selected topology={} quicktime_descriptor={} usbdk={}",
+@@ -988,6 +990,8 @@
+         set_state(State::ActivatingUsb, L"正在激活 QuickTime USB 配置");
+         worker_ = std::jthread([this](std::stop_token token) { run(token); });
+     } catch (...) {
++        preflight_context_.reset();
++        preflight_device_.reset();
+         release_usb_transition_gate();
+         throw;
+     }
+@@ -1216,7 +1220,7 @@
+     // Keep the transport context alive until after the connection has been
+     // closed on every exception path. Destruction is reverse declaration
+     // order, so the handle must be declared after its owning context.
+-    std::unique_ptr<transport::QtUsbContext> qt_context;
++    auto qt_context = std::move(preflight_context_);
+     std::unique_ptr<CaptureConnection> usb;
+     DeferredCleanup active_connection_release([this] {
+         std::scoped_lock lock(active_usb_mutex_);
+@@ -1551,7 +1555,7 @@
+             }
+         } else {
+             const bool use_usbdk = usb_backend_ == UsbBackend::UsbDk;
+-            qt_context = std::make_unique<transport::QtUsbContext>(use_usbdk);
++            if (!qt_context) qt_context = std::make_unique<transport::QtUsbContext>(use_usbdk);
+             std::optional<transport::AppleUsbDevice> device;
+             if (preflight_device) device = std::move(*preflight_device);
+             else device = find_device(*qt_context,
+@@ -1559,6 +1563,10 @@
+             if (!device)
+                 throw std::runtime_error("Apple device disconnected before capture started");
+             const auto identity = transport::make_apple_usb_identity(*device);
++            if (stop_token.stop_requested()) {
++                set_state(State::Stopped, L"投屏已取消");
++                return;
++            }
+             const auto quicktime_active = [&] {
+                 return device->quicktime_configuration &&
+                     device->active_configuration_known &&
+@@ -1604,9 +1612,10 @@
+                         qt_context = std::make_unique<transport::QtUsbContext>(use_usbdk);
+                         device = qt_context->find_apple_device(identity, true);
+                         const auto diagnostic = device
+-                            ? std::format("target_ready=true config={} interface={}",
++                            ? std::format("target_ready=true config={} interface={} active_known={} active={}",
+                                 device->quicktime_endpoints.configuration,
+-                                device->quicktime_endpoints.interface_number)
++                                device->quicktime_endpoints.interface_number,
++                                device->active_configuration_known, device->active_configuration)
+                             : std::string("target_ready=false");
+                         if (diagnostic != last_usb_diagnostic) {
+                             logging::write(std::format(
+@@ -1639,6 +1648,11 @@
+                 }
+                 if (!usb) std::this_thread::sleep_for(std::chrono::seconds(1));
+             }
++            if (stop_token.stop_requested()) {
++                qt_context.reset();
++                set_state(State::Stopped, L"投屏已取消");
++                return;
++            }
+             failure_stage = FailureStage::InterfaceOpen;
+             failure_code = -2103;
+             if (!usb) {
+@@ -1646,6 +1660,7 @@
+                     qt_context = std::make_unique<transport::QtUsbContext>(use_usbdk);
+                 usb = std::make_unique<CaptureConnectionAdapter<transport::QtUsbConnection>>(
+                     transport::QtUsbConnection::open_quicktime(*qt_context, identity, false));
++                logging::write("usb_capture interface_claimed=true");
+             }
+         }
+         // libusb1/UsbDk needs an explicit halt clear. The libusb0 filter
