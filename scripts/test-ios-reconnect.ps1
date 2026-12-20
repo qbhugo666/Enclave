@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$Dotnet,[switch]$Baseline,[string]$CaptureBaseline,[string]$Frontend)
+﻿param([Parameter(Mandatory=$true)][string]$Dotnet,[switch]$Baseline,[string]$CaptureBaseline,[string]$Frontend)
 $ErrorActionPreference='Stop'
 $temp=[IO.Path]::GetTempPath()
 $work=Join-Path $temp ('EnclaveIosReconnect-'+[Guid]::NewGuid().ToString('N'))

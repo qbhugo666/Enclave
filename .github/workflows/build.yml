@@ -23,9 +23,12 @@ jobs:
       - name: Test
         shell: pwsh
         run: ./scripts/test.ps1
-      - name: Xiaomi gallery drag handoff (simulated)
-        shell: powershell
-        run: ./scripts/test-photo-grid.ps1 -Frontend 'artifacts/build/飞地Enclave.exe'
+      - name: Android pointer and image handoff (simulated)
+        shell: pwsh
+        run: |
+          $app = (Resolve-Path -LiteralPath 'artifacts/build/飞地Enclave.exe').Path
+          ./scripts/test-photo-grid.ps1 -Frontend $app
+          ./scripts/test-photo-grid.ps1 -Frontend $app -Desktop
       - name: Runtime handoff
         shell: pwsh
         run: ./scripts/test-runtime.ps1 -Frontend 'artifacts/build/飞地Enclave.exe' -Samples 1

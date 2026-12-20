@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Sdk=$env:ANDROID_SDK_ROOT,
     [string]$JavaHome=$env:JAVA_HOME
 )
