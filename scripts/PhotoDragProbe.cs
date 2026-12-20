@@ -134,23 +134,40 @@ public static class PhotoDragProbe {
         }
         throw new InvalidOperationException("File drag menu missing");
     }
+    // Polling must not take away the stand-in ADB process's right to append.
+    static StreamReader OpenRecord(string path){
+        return new StreamReader(new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite));
+    }
+    static string ReadRecord(string path){
+        using(var reader=OpenRecord(path))return reader.ReadToEnd();
+    }
     static void Mobile(Form host,Control video,Sink child,string dir,Point from,Point to){
         var type=host.GetType();
         Require(video.GetType().GetField("MapNativeDrop",flags)!=null,"Native file drag missing from this build");
         string hold=Path.Combine(dir,"hold"),release=Path.Combine(dir,"release");
         string record=Path.Combine(dir,"imageRequests");
+        File.WriteAllText(record,"");
+        using(var reader=OpenRecord(record)){
+            File.AppendAllText(record,"N");
+            Require(reader.ReadToEnd()=="N","Polling blocked or hid the fixture reply");
+        }
+        Console.WriteLine("PASS: fixture reply while the observer is reading");
+        var outerScope=Read(host,"interactionCancel");
         foreach(string mode in new[]{"send","drag","cancel","inside","foreign","unsolicited","nolift","late"}){
             File.Delete(hold);File.Delete(release);
             string sink=Directory.CreateDirectory(Path.Combine(dir,"native"+mode)).FullName;
             File.WriteAllText(Path.Combine(dir,"mode"),mode);
             File.WriteAllText(record,"");
+            string stage="initial";
             Set(host,"ImageDirectory",new Func<string>(()=>sink));
             Action<Func<bool>> until=ready=>{
                 var watch=Stopwatch.StartNew();
                 while(!ready()){
                     Pump();
                     if(watch.ElapsedMilliseconds>=5200)
-                        throw new InvalidOperationException("Timeout during "+mode+" requests="+File.ReadAllText(record)+
+                        throw new InvalidOperationException("Timeout during "+mode+"/"+stage+" requests="+ReadRecord(record)+
+                            " edge="+Read(host,"edgeVisible")+" capture="+video.Capture+
+                            " primary="+Read(video,"interactionEnabled")+" lift="+Read(host,"nativeLift")+
                             " connected="+Read(host,"imageConnected")+" asleep="+Read(host,"asleep")+
                             " stopping="+Read(host,"stopping")+" closing="+Read(host,"closing")+
                             " session="+(Read(host,"imageLink")!=null)+" desktop="+Directory.GetFiles(sink).Length);
@@ -162,13 +179,16 @@ public static class PhotoDragProbe {
                 Task listen=(Task)Read(host,"imageListener");
                 try{
                     if(mode!="send"&&mode!="unsolicited"){
+                        stage="connect";
                         if(mode!="drag")until(()=>(bool)Read(host,"imageConnected"));
                         ClickDropMenu(host);
+                        stage="edge";
                         until(()=>(bool)Read(host,"edgeVisible"));
                         child.Press=child.Motion=child.Release=0;
                         Dispatch(video,0x201,1,from);Pump();
                         Require(child.Press==1,"Phone did not receive native DOWN");
                         File.WriteAllText(hold,"");
+                        stage="lift";
                         if(mode!="nolift")until(()=>(bool)Read(host,"nativeLift"));
                         Point p=mode=="inside"?from:mode=="foreign"?new Point(to.X+5,to.Y):to;
                         Dispatch(video,0x200,1,p);
@@ -184,16 +204,21 @@ public static class PhotoDragProbe {
                         File.WriteAllText(release,"");
                     }
                     bool allowed=mode=="send"||mode=="drag";
-                    until(()=>File.ReadAllText(record).EndsWith(allowed?"A":"N"));
-                    Require(File.ReadAllText(record)==(allowed?"TA":"N"),"Wrong native handoff");
+                    stage="reply";
+                    until(()=>ReadRecord(record).EndsWith(allowed?"A":"N"));
+                    Require(ReadRecord(record)==(allowed?"TA":"N"),"Wrong native handoff");
                     var files=Directory.GetFiles(sink);
                     Require(files.Length==(allowed?1:0),"Unexpected saved count");
                     if(allowed)Require(Convert.ToBase64String(File.ReadAllBytes(files[0]))==
                         Convert.ToBase64String(File.ReadAllBytes(Path.Combine(dir,"fixture.png"))),"Bytes changed");
                     Console.WriteLine("PASS: native image "+mode+" accepted files="+files.Length);
                 }finally{
+                    // Only the inner image fixture is ending. A subsequent Deactivate
+                    // must not see a token source already released by the fixture.
+                    Set(host,"interactionCancel",outerScope);
                     type.GetMethod("StopImages",flags).Invoke(host,null);
                     cancel.Cancel();
+                    stage="teardown";
                     until(()=>listen.IsCompleted);
                     var work=(Task)Read(host,"photoWork");
                     if(work!=null)until(()=>work.IsCompleted);
@@ -201,5 +226,9 @@ public static class PhotoDragProbe {
                 }
             }
         }
+        // Windows can deliver the same event during host disposal on a CI desktop.
+        type.GetMethod("OnDeactivate",flags).Invoke(host,new object[]{EventArgs.Empty});
+        Require(ReferenceEquals(Read(host,"interactionCancel"),outerScope),"Image fixture leaked its session");
+        Console.WriteLine("PASS: deactivation after image fixture shutdown");
     }
 }
