@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="392" viewBox="0 0 1200 392" role="img" aria-labelledby="title">
+<title id="title">在电脑上复制地点，在手机地图里粘贴。</title>
+<style>
+@keyframes select{0%,6%,65%,100%{opacity:0}12%,58%{opacity:1}}
+@keyframes enter{0%,48%,95%,100%{opacity:0}53%,88%{opacity:1}}
+@keyframes go{0%,13%{opacity:0;transform:translateX(-29px)}22%,40%{opacity:1}49%,100%{opacity:0;transform:translateX(34px)}}
+@keyframes prompt{0%,29%,54%,100%{opacity:0}35%,47%{opacity:1}}
+.bubble{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .selection{animation:select 5s ease infinite}.place{animation:enter 5s ease infinite}.flow{animation:go 5s ease infinite}.bubble{animation:prompt 5s ease infinite}
+}
+</style>
+<rect width="1200" height="392" rx="28" fill="#f0f0ee"/>
+<g font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" fill="#111">
+ <text x="66" y="73" font-size="30" font-weight="600">电脑上复制地点</text>
+ <text x="687" y="73" font-size="30" font-weight="600">手机地图里粘贴</text>
+ <g transform="translate(65 110)">
+  <rect width="450" height="222" rx="18" fill="white" stroke="#dcdcd8"/>
+  <path fill="#f9f9f8" d="M18 1h414q17 0 17 17v32H1V18Q1 1 18 1"/>
+  <g fill="#595956"><text x="22" y="33" font-size="21">周末行程.txt</text>
+  <path d="M304 26h15m40-7h13v13h-13zM411 19l14 14m0-14-14 14" fill="none" stroke="#595956" stroke-width="1.6"/></g>
+  <text x="25" y="114" font-size="26" fill="#70675e">10:00</text>
+  <rect x="105" y="81" width="212" height="45" rx="4" fill="#dcdcd8" class="selection"/>
+  <text x="110" y="114" font-size="28" font-weight="500">上海自然博物馆</text>
+  <text x="25" y="174" font-size="26" fill="#70675e">14:00</text>
+  <text x="110" y="174" font-size="27" fill="#595956">静安雕塑公园</text>
+ </g>
+ <g transform="translate(562 222)" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 0h76M60-16 76 0 60 16" stroke="#bdbdb7"/>
+  <path class="flow" d="M0 0h76M60-16 76 0 60 16" stroke="#292724"/>
+ </g>
+ <g transform="translate(685 110)">
+  <rect width="450" height="222" rx="24" fill="white" stroke="#dcdcd8"/>
+  <path d="M35 47l-11 11 11 11" stroke="#111" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="56" y="24" width="370" height="68" rx="34" fill="#f0f0ee"/>
+  <g stroke="#595956" stroke-width="2.5" fill="none"><circle cx="88" cy="55" r="10"/><path d="M96 63l8 8"/></g>
+  <text class="place" x="120" y="67" font-size="26">上海自然博物馆</text>
+  <path d="M25 126H425" stroke="#e4e3e1"/>
+  <text x="28" y="181" font-size="22" fill="#70675e">搜索历史</text>
+  <g class="bubble"><rect x="85" y="96" width="111" height="54" rx="14" fill="#292724"/><text x="140" y="131" text-anchor="middle" fill="#fff" font-size="23">粘贴</text></g>
+ </g>
+</g></svg>

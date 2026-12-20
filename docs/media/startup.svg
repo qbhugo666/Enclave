@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 370" width="1200" height="370" role="img" aria-labelledby="title">
+<title id="title">同一台电脑，首页实测</title>
+<rect width="1200" height="370" rx="27" fill="#f7f7f5"/>
+<g font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" fill="#111111">
+ <path d="M600 48V322" stroke="#dcdcd8" stroke-width="1.5"/>
+ <g transform="translate(52 0)">
+  <text y="66" font-size="30" font-weight="600">首页初始化用时</text>
+  <path d="M20 111v54m-18-18 18 18 18-18" stroke="#292724" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="58" y="177" fill="#292724" font-size="103" font-weight="600" letter-spacing="-4">18.3<tspan dx="6" font-size="55">%</tspan></text>
+  <g font-size="24" font-variant-numeric="tabular-nums">
+   <text y="249" fill="#595956">0.11.9</text>
+   <rect x="97" y="230" width="253" height="21" rx="10.5" fill="#bdbdb7"/>
+   <text x="490" y="249" text-anchor="end" fill="#595956">428.5 ms</text>
+   <text y="308" font-weight="600">0.16.2</text>
+   <rect x="97" y="289" width="206.65" height="21" rx="10.5" fill="#292724"/>
+   <text x="490" y="308" text-anchor="end" font-weight="600">350 ms</text>
+  </g>
+ </g>
+ <g transform="translate(652 0)">
+  <text y="66" font-size="30" font-weight="600">首页私有内存</text>
+  <path d="M20 111v54m-18-18 18 18 18-18" stroke="#292724" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="58" y="177" fill="#292724" font-size="103" font-weight="600" letter-spacing="-4">34.1<tspan dx="6" font-size="55">%</tspan></text>
+  <g font-size="24" font-variant-numeric="tabular-nums">
+   <text y="249" fill="#595956">0.11.9</text>
+   <rect x="97" y="230" width="253" height="21" rx="10.5" fill="#bdbdb7"/>
+   <text x="490" y="249" text-anchor="end" fill="#595956">53.71 MiB</text>
+   <text y="308" font-weight="600">0.16.2</text>
+   <rect x="97" y="289" width="166.78" height="21" rx="10.5" fill="#292724"/>
+   <text x="490" y="308" text-anchor="end" font-weight="600">35.41 MiB</text>
+  </g>
+ </g>
+</g>
+</svg>
