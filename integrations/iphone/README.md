@@ -58,6 +58,6 @@ Windows x64 安装时保留「Apple 设备与 iPhone 连接支持」，飞地会
 
 有线画面使用 QuickTime USB 采集。随包的 `iPhoneMirror.Driver.exe` 是可按设备配置 `libusb0` 的后台组件。驱动及辅助程序原样来自固定版上游，`licenses/libusb-win32-1.2.6.0` 提供许可证和源码。参见 [固定版本的驱动清单](https://github.com/RayrenSX/iPhoneMirror/blob/v1.8.5-pre4/docs/DRIVER_DEPENDENCIES.md)。
 
-官方运行库 ZIP SHA-256 为 `B527E7887C5374BB8BE2B5454B827EDF1863C50895A8BF1DC9E36B1900CCB114`，原清单在 upstream-manifest。引擎和桥接器从固定源码重编译。桥接器改动包含首次 USB 设置和已授权设备无线预览，`tools/iUsbBridge.runtime.json` 记录重编译运行时哈希。构建使用 .NET 10 SDK 和 Windows x64 Python 3.13，参见 [打包说明](../../packaging/README.md)。
+官方运行库 ZIP SHA-256 为 `B527E7887C5374BB8BE2B5454B827EDF1863C50895A8BF1DC9E36B1900CCB114`，原清单在 upstream-manifest。引擎和桥接器从固定源码重编译。桥接器改动包含首次 USB 设置和已授权设备无线预览，`tools/iUsbBridge.runtime.json` 记录重编译运行时哈希。构建使用 .NET 10 SDK 和 Windows x64 Python 3.13，参见 [打包说明](../../docs/packaging.md)。
 
 本地测试覆盖驱动准备的目标选择、取消和重插提示，以及引擎启动与退出、嵌入、三键命令、坐标事件和模拟拔线重开。实际首次授权、USB 出画及真机三键和无线操作见对应版本验证记录。

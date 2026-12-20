@@ -17,7 +17,7 @@
 
 The script downloads [scrcpy for Windows x64](https://github.com/Genymobile/scrcpy/releases/tag/v5.0.1) and the [MiSans font archive](https://hyperos.mi.com/font/zh/download/) from their publishers, about 239 MB in total. It extracts just the required font, checks the SHA-256 hashes of that file and the scrcpy ZIP, then compiles locally. It leaves system fonts, phone apps and Apple components alone.
 
-Open `artifacts\build\飞地Enclave.exe`. Keep `scrcpy-win64-v5.0.1` next to it if you move it. Choose **Android**. The visible iPhone option requires separate components unavailable in this source preview.
+Open `artifacts\build\飞地Enclave.exe`. Keep `scrcpy-win64-v5.0.1` next to it if you move it. Choose **Android**. For iPhone, see the [build recipe](packaging.md).
 
 </details>
 

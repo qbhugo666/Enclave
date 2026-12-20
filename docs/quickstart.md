@@ -17,7 +17,7 @@
 
 脚本从官方站点下载 [scrcpy Windows x64 压缩包](https://github.com/Genymobile/scrcpy/releases/tag/v5.0.1)和 [MiSans 字体包](https://hyperos.mi.com/font/zh/download/)，共约 239 MB。只提取需要的字体。脚本校验 scrcpy 压缩包和字体文件的 SHA-256，编译 Windows 应用。它不会安装系统字体、手机应用或 Apple 组件。
 
-打开 `artifacts\build\飞地Enclave.exe`。如果要移动程序，请连同旁边的 `scrcpy-win64-v5.0.1` 目录一起移动。源码预览中的 iPhone 入口需要另外的组件，先选 **Android**。
+打开 `artifacts\build\飞地Enclave.exe`。如果要移动程序，请连同旁边的 `scrcpy-win64-v5.0.1` 目录一起移动。这条命令只构建桌面程序和 Android 运行环境。
 
 </details>
 
