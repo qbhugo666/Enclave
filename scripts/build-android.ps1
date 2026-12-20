@@ -1,6 +1,7 @@
 ﻿param(
     [string]$Sdk=$env:ANDROID_SDK_ROOT,
-    [string]$JavaHome=$env:JAVA_HOME
+    [string]$JavaHome=$env:JAVA_HOME,
+    [switch]$PublicRelease
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
@@ -33,18 +34,24 @@ try{
     Invoke-AndroidBuildTool $java @('-cp',"$bt\lib\d8.jar",'com.android.tools.r8.D8','--release','--min-api','26','--lib',$android,'--output',"$tmp\dex","$tmp\classes.jar")
     Invoke-AndroidBuildTool "$JavaHome\bin\jar.exe" @('uf',"$tmp\raw.apk",'-C',"$tmp\dex",'classes.dex')
     Invoke-AndroidBuildTool "$bt\zipalign.exe" @('-f','4',"$tmp\raw.apk","$tmp\aligned.apk")
-    # Local development only. Never put the signer in the source tree or the APK folder.
+    # Keep the release signer separate from development keys and outside the tree.
     $keyDir=Join-Path $env:LOCALAPPDATA 'EnclaveBuild\android'
+    $identity='CN=Feidi local development'
+    if($PublicRelease){
+        $keyDir=Join-Path $keyDir 'public'
+        $identity='CN=Feidi Enclave Android'
+    }
     New-Item -ItemType Directory -Path $keyDir -Force | Out-Null
     $key=Join-Path $keyDir 'local.p12'
     $pass=Join-Path $keyDir 'local.dpapi'
+    if((Test-Path $pass) -and !(Test-Path $key)){throw 'Missing existing signing key. Restore the original key before updating.'}
     if(!(Test-Path $pass)){
         if(Test-Path $key){throw 'Missing local signing credential'}
         ConvertFrom-SecureString (ConvertTo-SecureString ([guid]::NewGuid().ToString('N')) -AsPlainText -Force) | Set-Content -Encoding ASCII -LiteralPath $pass
     }
     $env:FEIDI_LOCAL_SIGN_PASS=([pscredential]::new('local', (ConvertTo-SecureString (Get-Content $pass)))).GetNetworkCredential().Password
     if(!(Test-Path $key)){
-        Invoke-AndroidBuildTool "$JavaHome\bin\keytool.exe" @('-genkeypair','-keystore',$key,'-storetype','PKCS12','-storepass:env','FEIDI_LOCAL_SIGN_PASS','-alias','feidi','-keyalg','RSA','-keysize','3072','-validity','9000','-dname','CN=Feidi local development')
+        Invoke-AndroidBuildTool "$JavaHome\bin\keytool.exe" @('-genkeypair','-keystore',$key,'-storetype','PKCS12','-storepass:env','FEIDI_LOCAL_SIGN_PASS','-alias','feidi','-keyalg','RSA','-keysize','3072','-validity','9000','-dname',$identity)
     }
     Invoke-AndroidBuildTool $java @('-jar',"$bt\lib\apksigner.jar",'sign','--ks',$key,'--ks-pass','env:FEIDI_LOCAL_SIGN_PASS','--v4-signing-enabled','false','--out',"$tmp\checked.apk","$tmp\aligned.apk")
     Invoke-AndroidBuildTool $java @('-jar',"$bt\lib\apksigner.jar",'verify',"$tmp\checked.apk")

@@ -2,6 +2,14 @@
   <strong>简体中文</strong> · <a href="README.en.md">English</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/qbhugo666/Enclave/releases/download/v0.16.2/Enclave-Setup-0.16.2-x64.exe"><img src="docs/media/download.svg" alt="下载飞地 Windows x64 安装包" width="362"></a><br>
+  <strong>Windows 10 / 11 · 0.16.2 预览版</strong>　·　
+  <a href="https://github.com/qbhugo666/Enclave/releases/tag/v0.16.2">更新与校验</a>　·　
+  <a href="https://github.com/qbhugo666/Enclave/releases/download/v0.16.2/Enclave-Android-0.16.2.apk">可选手机端 APK</a>　·　
+  <a href="docs/iphone.md">iPhone 首次连接</a>
+</p>
+
 ![飞地 Enclave · 在一个空间里，操控另一个世界。](docs/media/cover.png)
 
 <h1 align="center">飞地 Enclave</h1>
@@ -19,7 +27,9 @@
 
 飞地让手机成为桌面上的一个窗口。它把 [scrcpy](https://github.com/Genymobile/scrcpy) 的画面、鼠标操作和 Windows 输入法放到一起。**免费，无需注册、激活码或绑定电脑。** 手机只需授权调试，日常投屏和控制无需安装手机端。
 
-> **0.16.1 · 源码预览**　Windows x64，界面为简体中文。当前可构建使用 Android 版。iPhone / iPad 入口仍在，仓库提供适配源码和模拟测试，暂未附完整运行组件。[查看范围](docs/source-map.md#ios)
+**Android**　[运行 Windows 安装包](https://github.com/qbhugo666/Enclave/releases/download/v0.16.2/Enclave-Setup-0.16.2-x64.exe)，打开飞地，选择 Android。USB 和无线连接、键鼠控制、中文输入、剪贴板同步、文件传输都已打包。从手机分享图片到电脑时才需要随附的 APK。Windows 安装包暂未签名。
+
+**iPhone · 实验功能**　内置飞地编译的 iPhoneMirror 适配程序。首次使用需在本机导入[原作者发布的 ZIP](docs/iphone.md)，无线画面从 iPhone 的「屏幕镜像」进入。触控组件有单独的非商业许可。[画面与触控的实现](docs/iphone.md) · [构建方法](docs/packaging.md)
 
 ## 两块屏幕，一副键鼠
 
@@ -47,7 +57,7 @@
 - **下一次连接**　勾选「下次自动连接」，飞地会尝试沿用上次的方式。换了网络、重启手机或撤销授权后，可能需要重新准备。
 - **画质和帧率**　流畅、默认、清晰三个选项调整画面尺寸和码率。帧率读数显示电脑实际渲染的画面，静止时数值会下降。
 
-## 从源码启动
+## 从源码启动（开发者）
 
 在 Windows x64 上安装 [Git](https://git-scm.com/downloads/win)，打开 [PowerShell 7](https://learn.microsoft.com/zh-cn/powershell/scripting/install/install-powershell-on-windows)。也可以直接[下载并解压源码](https://github.com/qbhugo666/Enclave/archive/refs/heads/main.zip)，在解压后的目录执行最后两行。
 
@@ -70,6 +80,6 @@ cd Enclave
 
 飞地的起点是 [Genymobile 的 scrcpy](https://github.com/Genymobile/scrcpy)。感谢 Romain Vimont（[rom1v](https://github.com/rom1v)）和每位贡献者，把 Android 的画面和控制带进电脑。飞地建立在这份工作之上。
 
-感谢 [RayrenSX 的 iPhoneMirror](https://github.com/RayrenSX/iPhoneMirror) 为 iPhone 适配提供基础。开发版触控链路基于 [iUsbBridge，作者：RayrenSX](https://github.com/RayrenSX/iUsbBridge)。感谢 [Lucide](https://lucide.dev/) 的图标设计和[小米 MiSans](https://hyperos.mi.com/font/zh/) 的中文字体。
+感谢 [RayrenSX 的 iPhoneMirror](https://github.com/RayrenSX/iPhoneMirror) 为 iPhone 适配提供基础。基于 iUsbBridge，作者：RayrenSX。[原项目](https://github.com/RayrenSX/iUsbBridge) · [非商业许可与飞地改动](integrations/iphone/README.md)。感谢 [Lucide](https://lucide.dev/) 的图标设计和[小米 MiSans](https://hyperos.mi.com/font/zh/) 的中文字体。
 
-飞地原创代码采用 [GNU GPL v3.0 only](LICENSE)。欢迎使用、研究和改进。分发受 GPL 约束的修改版时，请按许可提供相应源码。第三方作品各自保留原许可，详见[第三方声明](THIRD_PARTY_NOTICES.md)。
+飞地桌面程序与安卓端采用 [GNU GPL v3.0 only](LICENSE)。欢迎使用、研究和改进。分发受 GPL 约束的修改版时，请按许可提供相应源码。第三方作品各自保留原许可，详见[第三方声明](THIRD_PARTY_NOTICES.md)。

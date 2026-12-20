@@ -2,7 +2,7 @@
 
 # 源码地图 · Source map
 
-**0.16.1** · Windows x64 · C# / WinForms · Java
+**0.16.2** · Windows x64 · C# / WinForms · Java
 
 从 [MainWindow](../src/Enclave.cs) 和 [连接主页](../src/ConnectionHome.cs) 开始。投屏程序独立运行。前端管理窗口、会话和输入。安卓分享端仅在需要接收一张图片时使用。
 
@@ -20,9 +20,11 @@ Start with [MainWindow](../src/Enclave.cs) and the [connection picker](../src/Co
 
 ## iOS
 
-**可读源码，可运行模拟测试。** [适配层](../integrations/iphone/)包含引擎入口、连接与设备绑定、画面与控制协调、USB 采集改动。[电脑端组件准备逻辑](../packaging/AppleSupportSetup.cs)和[模拟测试](../packaging/AppleSupportSetupTests.cs)可单独查阅。Windows 主程序保留平台选择页。选择 iPhone 仍需完整运行组件，公开版没有提供这一套文件。
+[iPhone 首次使用、架构和版本边界](iphone.md) · [English](iphone.md#english) · [构建](packaging.md)
 
-**Integration sources and simulated tests.** The [iOS adapters](../integrations/iphone/) cover process startup, device identity, display and input coordination, and USB capture changes. The Apple support helper and its test doubles are separate. The visible iPhone entry needs a runtime that the public build does not include. The [licensing notes](../THIRD_PARTY_NOTICES.md) explain the boundary.
+- [导入 ZIP](../src/IosRuntimeImport.cs) → [进程控制](../src/IosSession.cs) → [iPhoneMirror 适配层](../integrations/iphone/EnclaveEngine.cs) → [飞地控制界面](../src/IosWorkspace.cs)
+- [Apple 设备准备](../packaging/AppleSupportSetup.cs) · [USB 句柄修复](../integrations/iphone/usb-verified-handle.patch) · [独立桥接扩展与许可](../integrations/iphone/README.md)
+- The public installer ships the GPL adapter. It uses the stock external bridge after local import. The separate development recipe adds a preview channel and assisted first-time setup.
 
 ## 测试 · Tests
 

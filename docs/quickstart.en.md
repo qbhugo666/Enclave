@@ -2,9 +2,12 @@
 
 # Your first Android connection
 
-Use Windows x64 with the built-in .NET Framework 4.x C# compiler, [PowerShell 7](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows) and an Android device that permits debugging. Visual Studio is optional. Only the Android share target requires the Android SDK.
+## 1　Install Enclave
 
-## 1　Build the Windows app
+[Download the Windows x64 installer](https://github.com/qbhugo666/Enclave/releases/download/v0.16.2/Enclave-Setup-0.16.2-x64.exe). Open it and launch **飞地 Enclave** from Start. Choose **Android**. The preview is unsigned. Verify its [checksum](https://github.com/qbhugo666/Enclave/releases/tag/v0.16.2). For iPhone, see [first connection](iphone.md#english).
+
+<details>
+<summary>Optional developer build using PowerShell 7</summary>
 
 [Download the source](https://github.com/qbhugo666/Enclave/archive/refs/heads/main.zip) and extract it. Open PowerShell in the folder containing `build.ps1` and run
 
@@ -15,6 +18,8 @@ Use Windows x64 with the built-in .NET Framework 4.x C# compiler, [PowerShell 7]
 The script downloads [scrcpy for Windows x64](https://github.com/Genymobile/scrcpy/releases/tag/v5.0.1) and the [MiSans font archive](https://hyperos.mi.com/font/zh/download/) from their publishers, about 239 MB in total. It extracts just the required font, checks the SHA-256 hashes of that file and the scrcpy ZIP, then compiles locally. It leaves system fonts, phone apps and Apple components alone.
 
 Open `artifacts\build\飞地Enclave.exe`. Keep `scrcpy-win64-v5.0.1` next to it if you move it. Choose **Android**. The visible iPhone option requires separate components unavailable in this source preview.
+
+</details>
 
 ## 2　Choose a connection
 
@@ -40,6 +45,11 @@ Tick 下次自动连接 to try the last connection at startup. In Android mode, 
 
 ## Optional　Share one image back
 
+Android 8 or later. [Download the APK](https://github.com/qbhugo666/Enclave/releases/download/v0.16.2/Enclave-Android-0.16.2.apk) or copy 飞地.apk from the Windows installation folder. Check the source and confirm installation on the phone.
+
+<details>
+<summary>Build the APK from source</summary>
+
 Requires Android 8.0 or newer. Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `JAVA_HOME` and `ANDROID_SDK_ROOT` and run this from the repository root.
 
 ```powershell
@@ -47,6 +57,8 @@ Requires Android 8.0 or newer. Install JDK 17, Android SDK Platform 35 and Build
 ```
 
 Copy the locally signed `artifacts\android\飞地.apk` to your device and follow Android's installation prompts. Keep the development signing files under `%LOCALAPPDATA%\EnclaveBuild\android` private and out of Git.
+
+</details>
 
 With the PC connected, select a photo in your gallery. Choose **Share → 飞地 → 保存到电脑桌面** (Save to desktop). If the source offers a compressed version, that is the file Enclave receives. Choose the original in the source app when possible. The experimental **更多设置 → 从手机拖图** receiver requires a source that supports cross-app drag and drop.
 

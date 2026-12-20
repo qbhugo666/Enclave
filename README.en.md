@@ -2,6 +2,14 @@
   <a href="README.md">简体中文</a> · <strong>English</strong>
 </p>
 
+<p align="center">
+  <a href="https://github.com/qbhugo666/Enclave/releases/download/v0.16.2/Enclave-Setup-0.16.2-x64.exe"><img src="docs/media/download.en.svg" alt="Download Enclave for Windows x64" width="362"></a><br>
+  <strong>Windows 10 / 11 · 0.16.2 Preview</strong>　·　
+  <a href="https://github.com/qbhugo666/Enclave/releases/tag/v0.16.2">Release notes &amp; checksums</a>　·　
+  <a href="https://github.com/qbhugo666/Enclave/releases/download/v0.16.2/Enclave-Android-0.16.2.apk">Optional Android APK</a>　·　
+  <a href="docs/iphone.md#english">iPhone setup</a>
+</p>
+
 ![Enclave · A world within another.](docs/media/cover.en.png)
 
 <h1 align="center">Enclave · 飞地</h1>
@@ -19,7 +27,9 @@ Ever sent yourself a message just to get a sentence onto your phone? Or emailed 
 
 Enclave gives your phone a place next to the document. It brings [scrcpy](https://github.com/Genymobile/scrcpy) into a native Windows window and adds desktop input, clipboard sync and file transfers. **Free to use. No account, activation key or PC limit.** Once you authorize Android debugging, everyday mirroring and control work without a companion app.
 
-> **0.16.1 · Source preview**　Windows x64, Simplified Chinese interface. You can build and use the Android client today. The iPhone / iPad entry is visible, but this repository includes only integration sources and simulations for iOS. [See what ships](docs/source-map.md#ios).
+**Android**　[Run the Windows installer](https://github.com/qbhugo666/Enclave/releases/download/v0.16.2/Enclave-Setup-0.16.2-x64.exe) and choose Android. USB and Wi-Fi, mouse and keyboard control, Windows IME, text sync and file transfer are built in. Only sharing a photo back requires the included APK. The Windows installer is unsigned. The interface is in Simplified Chinese.
+
+**iPhone · Experimental**　The installer includes Enclave’s iPhoneMirror adapter. Import the [upstream ZIP](docs/iphone.md#english) once on your PC. Wireless display uses Screen Mirroring. Touch uses a separate noncommercial bridge. [Display and input architecture](docs/iphone.md#english) · [Build recipes](docs/packaging.md)
 
 ## Two screens, one keyboard
 
@@ -47,7 +57,7 @@ Move the pointer to the edge to reveal the window controls and Android navigatio
 - **Next time.** Opt into automatic connection to try the last method on launch. A reboot, a network change or revoked authorization can require setup again.
 - **Motion and detail.** Three presets adjust resolution and bitrate. The optional FPS counter measures frames rendered on the PC. It drops when the picture is still.
 
-## Run from source
+## Run from source (developers)
 
 On Windows x64, install [Git for Windows](https://git-scm.com/downloads/win) and open [PowerShell 7](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows). Alternatively, [download the ZIP](https://github.com/qbhugo666/Enclave/archive/refs/heads/main.zip), extract it and run just the last two lines in the extracted folder.
 
@@ -70,6 +80,6 @@ Tell us the moment something went wrong. “USB worked, then the first wireless 
 
 Enclave starts with [Genymobile's scrcpy](https://github.com/Genymobile/scrcpy). Thank you to Romain Vimont ([rom1v](https://github.com/rom1v)) and the contributors who made Android mirroring and control on a PC possible. Their work is the foundation of this window.
 
-Thanks to [RayrenSX's iPhoneMirror](https://github.com/RayrenSX/iPhoneMirror) for the iPhone integration foundation. The development touch pipeline is based on [iUsbBridge by RayrenSX](https://github.com/RayrenSX/iUsbBridge) (基于 iUsbBridge，作者：RayrenSX). The interface uses [Lucide](https://lucide.dev/) icons and [MiSans by Xiaomi](https://hyperos.mi.com/font/zh/).
+Thanks to [RayrenSX's iPhoneMirror](https://github.com/RayrenSX/iPhoneMirror) for the iPhone integration foundation. The optional touch pipeline is based on [iUsbBridge by RayrenSX](https://github.com/RayrenSX/iUsbBridge) (基于 iUsbBridge，作者：RayrenSX). The interface uses [Lucide](https://lucide.dev/) icons and [MiSans by Xiaomi](https://hyperos.mi.com/font/zh/).
 
-Original Enclave code is licensed under [GNU GPL v3.0 only](LICENSE). If you distribute a modified GPL-covered build, provide its corresponding source as required by the license. Third-party works retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
+The Enclave desktop and Android apps are licensed under [GNU GPL v3.0 only](LICENSE). If you distribute a modified GPL-covered build, provide its corresponding source as required by the license. Third-party works retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).

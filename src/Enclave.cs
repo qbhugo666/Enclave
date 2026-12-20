@@ -78,7 +78,9 @@ static class Native {
 }
 
 static class Program {
-#if ENCLAVE_PREVIEW
+#if ENCLAVE_PUBLIC
+    internal const string ProfileName="FeiDiKuai.Public", Caption="飞地 Enclave · " + Theme.Version + " 预览版";
+#elif ENCLAVE_PREVIEW
     internal const string ProfileName="FeiDiKuai.PhotoPreview.0160", Caption="飞地 Enclave · " + Theme.Version + " 预览版";
 #else
     internal const string ProfileName="FeiDiKuai", Caption="飞地 Enclave";

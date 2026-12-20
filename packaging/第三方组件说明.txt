@@ -1,0 +1,40 @@
+飞地 Enclave @VERSION@ 预览版 · 第三方组件
+
+程序基于 Genymobile/scrcpy 5.0.1，包含其官方 Windows x64 包中的程序和依赖，未修改这些二进制文件。
+scrcpy：https://github.com/Genymobile/scrcpy/tree/v5.0.1
+官方包校验 SHA-256：b12a2c4ee8be317422451fc7dcf8ee20a71b5ea7ef9ad73ddd825a25316227a5
+scrcpy 的 Apache-2.0 许可：scrcpy-win64-v5.0.1/LICENSE.txt。
+
+Android SDK Platform-Tools / ADB 37.0.1：Google 官方平台工具的 NOTICE 位于本目录 Android-Platform-Tools-NOTICE.txt。
+https://developer.android.com/tools/releases/platform-tools
+
+FFmpeg 9.0.2：此软件使用 FFmpeg 的动态链接库，按 LGPL 2.1 或更高版本提供。完整许可：FFmpeg-LGPL-2.1.txt；相应源码：sources/ffmpeg-9.0.2.tar.xz。
+https://ffmpeg.org/  https://ffmpeg.org/legal.html
+上游 Windows 构建脚本：build-recipes/ffmpeg.sh。
+
+libusb 1.0.30：按 LGPL 2.1 或更高版本提供。完整许可：libusb-LGPL-2.1.txt；相应源码：sources/libusb-1.0.30.tar.gz；上游构建脚本：build-recipes/libusb.sh。
+https://github.com/libusb/libusb
+
+SDL 3.4.18：zlib 许可，文本见 SDL-LICENSE.txt；其源码及内含第三方许可见 sources/SDL-3.4.18.tar.gz。
+https://github.com/libsdl-org/SDL
+
+dav1d 1.5.4：BSD 许可，文本见 dav1d-COPYING.txt；源码见 sources/dav1d-1.5.4.tar.xz。
+https://code.videolan.org/videolan/dav1d
+
+zlib：zlib 许可，文本见 zlib-LICENSE.txt。
+https://zlib.net/
+
+MiSans Regular 字体嵌入在飞地程序中，保持原始字体数据。完整官方许可：MiSans-LICENSE.pdf。
+https://hyperos.mi.com/font/zh/
+
+Lucide 图标：ISC/MIT 许可，完整文本见 Lucide-LICENSE.txt。
+https://github.com/lucide-icons/lucide
+
+本安装程序使用 NSIS 3.12 构建，许可文本见 NSIS-COPYING.txt。
+https://nsis.sourceforge.io/
+
+飞地原创桌面程序和安卓端采用 GPL-3.0-only。完整许可见 Enclave-GPL-3.0.txt，公开版源码及构建说明见 sources。
+
+iPhone 适配基于 RayrenSX/iPhoneMirror v1.8.5-pre4，GPL-3.0-only。飞地修改了窗口接入、连接编排和 USB 句柄管理。
+基于 iUsbBridge，作者：RayrenSX。https://github.com/RayrenSX/iUsbBridge
+独立桥接程序另受非商业许可约束，其第三方依赖保留各自许可。详见 THIRD_PARTY_NOTICES.md 与 iphone.md。

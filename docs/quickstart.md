@@ -2,9 +2,12 @@
 
 # 第一次把安卓手机连到 Windows
 
-需要 Windows x64、系统自带的 .NET Framework 4.x 编译器、[PowerShell 7](https://learn.microsoft.com/zh-cn/powershell/scripting/install/install-powershell-on-windows)，以及一台允许调试的安卓手机。无需 Visual Studio。安装可选的安卓分享应用才需要 Android SDK。
+## 1　安装飞地
 
-## 1　生成桌面程序
+[下载 Windows x64 安装包](https://github.com/qbhugo666/Enclave/releases/download/v0.16.2/Enclave-Setup-0.16.2-x64.exe)。双击安装，在开始菜单打开 **飞地 Enclave**，选择 **Android**。无需编译。安装包暂未签名，可先核对[校验值](https://github.com/qbhugo666/Enclave/releases/tag/v0.16.2)。连接 iPhone 请看[首次导入](iphone.md)。
+
+<details>
+<summary>开发者可选 · 用 PowerShell 7 从源码构建 Android 桌面程序</summary>
 
 [下载源码](https://github.com/qbhugo666/Enclave/archive/refs/heads/main.zip)并解压。在能看到 `build.ps1` 的目录里打开 PowerShell，运行
 
@@ -15,6 +18,8 @@
 脚本从官方站点下载 [scrcpy Windows x64 压缩包](https://github.com/Genymobile/scrcpy/releases/tag/v5.0.1)和 [MiSans 字体包](https://hyperos.mi.com/font/zh/download/)，共约 239 MB。只提取需要的字体。脚本校验 scrcpy 压缩包和字体文件的 SHA-256，编译 Windows 应用。它不会安装系统字体、手机应用或 Apple 组件。
 
 打开 `artifacts\build\飞地Enclave.exe`。如果要移动程序，请连同旁边的 `scrcpy-win64-v5.0.1` 目录一起移动。源码预览中的 iPhone 入口需要另外的组件，先选 **Android**。
+
+</details>
 
 ## 2　选一种连接方式
 
@@ -40,6 +45,11 @@
 
 ## 可选　从相册分享一张图片到电脑
 
+安卓 8.0 及以上可[直接下载飞地 APK](https://github.com/qbhugo666/Enclave/releases/download/v0.16.2/Enclave-Android-0.16.2.apk)，也可把安装目录里的飞地.apk 传到手机。核对来源后，在手机上按系统提示安装。
+
+<details>
+<summary>开发者可选 · 自行编译 APK</summary>
+
 手机端要求 Android 8.0 及以上。装好 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0，设置 `JAVA_HOME` 及 `ANDROID_SDK_ROOT`，在项目根目录运行
 
 ```powershell
@@ -47,6 +57,8 @@
 ```
 
 构建出的 `artifacts\android\飞地.apk` 使用本机生成的开发密钥签名。将它复制到自己的手机并按系统提示安装。密钥存放在 `%LOCALAPPDATA%\EnclaveBuild\android`，请妥善保管，不要提交到 Git。
+
+</details>
 
 保持电脑端连接，按下面三步操作。如果来源只提供了压缩图，飞地拿到的也会是压缩图。需要原文件时，先在来源应用中选「原图」。只有来源支持 Android 跨应用拖放时才适合用「更多设置 → 从手机拖图」。
 

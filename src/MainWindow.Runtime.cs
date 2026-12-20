@@ -67,6 +67,15 @@ partial class MainWindow {
     bool iosFirstFrame;
     async void BeginConnection(PhonePlatform platform,ConnectionMode mode,bool startup,bool reconnect=false) {
         if(connectionWork!=null||closing)return;
+#if ENCLAVE_PUBLIC
+        if(platform==PhonePlatform.Ios) {
+            string ios=Path.Combine(root,"components","ios");
+            if(File.Exists(Path.Combine(ios,"import-pre4.txt")) && !IosRuntimeImport.Ready(ios)) {
+                if(connectionHome.Platform!=platform)connectionHome.ShowTransports(platform);
+                if(startup||!IosRuntimeImport.Prompt(this,ios)||closing||IsDisposed)return;
+            }
+        }
+#endif
         if(platform==PhonePlatform.Ios){iosConnectTick=System.Diagnostics.Stopwatch.GetTimestamp();iosFirstFrame=false;}
         StopMirror();
         awaitingChoice=false;lastFailure=lastCoreError="";

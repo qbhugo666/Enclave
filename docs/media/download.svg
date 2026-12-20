@@ -1,0 +1,11 @@
+<svg viewBox="0 0 362 72" width="362" height="72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="下载 Windows 安装包">
+  <rect x="1" y="1" width="360" height="70" rx="19" fill="#344c44" stroke="#779188"/>
+  <g transform="translate(26 21)" stroke="#f6faf8" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 1v19m-7-7 7 7 7-7M3 20v5q0 3 3 3h18q3 0 3-3v-5"/>
+  </g>
+  <g fill="#ffffff" font-family="Segoe UI,Microsoft YaHei,Arial,sans-serif">
+    <text x="75" y="43.5" font-size="20" font-weight="600">下载 Windows 安装包</text>
+    <rect x="286" y="21" width="53" height="30" rx="9" fill="#516b62"/>
+    <text x="312.5" y="41" text-anchor="middle" font-size="15" font-weight="600">x64</text>
+  </g>
+</svg>

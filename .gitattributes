@@ -6,3 +6,5 @@
 *.ico binary
 integrations/iphone/*.patch whitespace=-blank-at-eol
 integrations/iphone/usb-verified-handle.patch text eol=lf
+packaging/upstream/* -text -whitespace
+integrations/iphone/prepare-usb.patch text eol=lf

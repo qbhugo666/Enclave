@@ -1,0 +1,77 @@
+diff --git a/src/usb_touch_bridge.py b/src/usb_touch_bridge.py
+--- a/src/usb_touch_bridge.py
++++ b/src/usb_touch_bridge.py
+@@ -378,6 +378,14 @@
+ async def get_remote_pairing_tunnel_services(bonjour_timeout, udid):
+     """Verify discovered routes concurrently and close every unreturned service."""
+-    answers = await browse_remotepairing(timeout=bonjour_timeout)
++    if os.environ.get('ENCLAVE_ONE_TAP') == '1':
++        from enclave_wireless_display import discover_verified
++        return await discover_verified(browse_remotepairing, _verify_enclave_routes, bonjour_timeout,
++                                       udid, BridgePrerequisiteError)
++    return await _verify_enclave_routes(await browse_remotepairing(timeout=bonjour_timeout), udid)
++
++
++async def _verify_enclave_routes(answers, udid):
+     try:
+         adapters = ifaddr.get_adapters()
+     except OSError:
+@@ -4023,6 +4023,8 @@
+         self._session_ready.set()
++        if self.transport_mode == 'wireless' and os.environ.get('ENCLAVE_DISPLAY_PIPE'):
++            from enclave_wireless_display import start_preview
++            start_preview(self)
+         self._ddi_deadline = None
+         self._hid_transport_failed = False
+         self._recovering = False
+@@ -4185,4 +4188,6 @@
+                         continue
++                    if (wake := getattr(self, '_enclave_wake', None)) is not None:
++                        wake.set()
+                     for attempt in range(2):
+                         attempted_hid = self.hid
+                         try:
+@@ -4892,6 +4894,8 @@
+         async with _cleanup_cancellation_scope() as finish:
++            if getattr(self, '_enclave_preview', None) is not None:
++                from enclave_wireless_display import stop_preview
++                await finish(stop_preview(self))
+             await finish(self._release_hid_state())
+             await finish(self._release_button_state())
+@@ -5039,6 +5039,12 @@
+ 
+ 
+ def main() -> int:
++    from enclave_usb_setup import add_prepare_option, prepare_from_args
++
++    # The regular USB and wireless paths still require the existing trust.
++    # Only an explicit setup action in Enclave can request a Trust dialog.
++
+     # The managed host consumes UTF-8 on both pipes; PyInstaller's isolated
+     # runtime otherwise uses the Windows locale and can fail on Chinese status.
+     for stream in (sys.stdout, sys.stderr):
+@@ -5065,6 +5071,7 @@
+     parser.add_argument('--check-setup', action='store_true',
+                         help='只读检查指定设备的现有信任、开发者模式及无线控制设置')
+     parser.set_defaults(transport='usb')
++    add_prepare_option(parser)
+     args = parser.parse_args()
+     if args.observe_orientation:
+         if not args.udid or args.transport != 'usb':
+@@ -5085,4 +5099,5 @@
+         import importlib
+         modules = (
++            'enclave_wireless_display',
+             'pymobiledevice3.remote.userspace_tunnel',
+             'pymobiledevice3.remote.core_device.screen_stream',
+@@ -5104,6 +5111,10 @@
+     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s',
+                         stream=sys.stderr)
+     try:
++        if args.prepare_usb:
++            return asyncio.run(prepare_from_args(args, parser, create_using_usbmux,
++                                                get_wifi_sync_enabled, bridge_error_code))
++
+         if args.enable_wifi_sync:
+             if not args.udid:
+                 parser.error('--enable-wifi-sync requires --udid')

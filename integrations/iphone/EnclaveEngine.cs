@@ -166,7 +166,14 @@ internal static class EnclaveEngine
         NativeDeviceInfo[] controlDevices=[];
         var bindings = new EnclavePhoneBindings(profileDirectory);
         (string Mirror,string Phone)? confirmedThisSession = null;
-        bool directEntry = wireless && Environment.GetEnvironmentVariable("ENCLAVE_WIRELESS_DISPLAY") == "1";
+        // The stock upstream bridge speaks USB/Wi-Fi touch, but does not
+        // implement Enclave's optional setup or direct preview extensions.
+#if ENCLAVE_UPSTREAM_BRIDGE
+        bool extendedBridge = false;
+#else
+        bool extendedBridge = true;
+#endif
+        bool directEntry = extendedBridge && wireless && Environment.GetEnvironmentVariable("ENCLAVE_WIRELESS_DISPLAY") == "1";
         bool receiverRunning = false;
         bool oneTapRequested = false, announced = false;
         bool wakeRequested = false, awaitingUnlock = false, manualKeyDown = false;
@@ -279,7 +286,7 @@ internal static class EnclaveEngine
             ObserveTouch(request, useWireless, token);
             touchStart = Task.Run(async () => {
                 try {
-                    if (confirmedMirror is not null) {
+                    if (extendedBridge && confirmedMirror is not null) {
                         var failure = await EnclaveUsbSetup.RunAsync(bridgePath, udid, wireless: true, token);
                         token.ThrowIfCancellationRequested();
                         if (failure is not null) { TouchError(request, failure, false); return; }
@@ -656,6 +663,10 @@ internal static class EnclaveEngine
                             var device = devices[index];
                             Emit("CONNECTING");
                             if (!wireless && device.PairRecordPresent == 0 && EnclavePhoneBindings.IsAppleUdid(device.Udid)) {
+                                if (!extendedBridge) {
+                                    Error("请先在「Apple 设备」中连接并在 iPhone 确认信任，然后重新选择。");
+                                    continue;
+                                }
                                 Emit("USB_TRUST");
                                 var failure = await EnclaveUsbSetup.RunAsync(bridgePath, device.Udid, wireless: false, stop.Token);
                                 if (failure is not null) { Error(TouchHelp(failure, false)); continue; }
@@ -702,6 +713,11 @@ internal static class EnclaveEngine
                         else if(parts[0]=="TOUCH_BIND"&&parts.Length==3&&int.TryParse(parts[1],out int cr)&&cr>0&&cr==controlRequest&&touchStart==null) {
                             if(!int.TryParse(parts[2],out int ci)||ci<0||ci>=controlDevices.Length) {
                                 TouchError(cr, "stale_selection", false);
+                                continue;
+                            }
+                            if (!extendedBridge && controlDevices[ci].PairRecordPresent == 0) {
+                                controlDevices = [];
+                                TouchError(cr, "apple_device_not_trusted", false);
                                 continue;
                             }
                             var selected = controlDevices[ci].Udid;

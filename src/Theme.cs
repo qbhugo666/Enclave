@@ -4,7 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 static class Theme {
-    public const string Version = "0.16.1";
+    public const string Version = "0.16.2";
     public static bool Dark;
     public static Color Surface {get{return Dark?Color.FromArgb(17,17,17):Color.FromArgb(247,247,245);}}
     public static Color Card {get{return Dark?Color.FromArgb(28,28,27):Color.White;}}
