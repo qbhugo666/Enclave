@@ -49,7 +49,7 @@ Move the pointer to the edge to reveal the window controls and Android navigatio
 
 ## Run from source
 
-On Windows x64, install [Git for Windows](https://git-scm.com/downloads/win) and open PowerShell. Alternatively, [download the ZIP](https://github.com/qbhugo666/Enclave/archive/refs/heads/main.zip), extract it and run just the last two lines in the extracted folder.
+On Windows x64, install [Git for Windows](https://git-scm.com/downloads/win) and open [PowerShell 7](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows). Alternatively, [download the ZIP](https://github.com/qbhugo666/Enclave/archive/refs/heads/main.zip), extract it and run just the last two lines in the extracted folder.
 
 ```powershell
 git clone https://github.com/qbhugo666/Enclave.git

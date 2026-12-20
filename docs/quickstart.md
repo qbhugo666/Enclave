@@ -2,7 +2,7 @@
 
 # 第一次把安卓手机连到 Windows
 
-需要 Windows x64、系统自带的 .NET Framework 4.x 编译器、PowerShell，以及一台允许调试的安卓手机。无需 Visual Studio。安装可选的安卓分享应用才需要 Android SDK。
+需要 Windows x64、系统自带的 .NET Framework 4.x 编译器、[PowerShell 7](https://learn.microsoft.com/zh-cn/powershell/scripting/install/install-powershell-on-windows)，以及一台允许调试的安卓手机。无需 Visual Studio。安装可选的安卓分享应用才需要 Android SDK。
 
 ## 1　生成桌面程序
 

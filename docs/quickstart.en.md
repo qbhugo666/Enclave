@@ -2,7 +2,7 @@
 
 # Your first Android connection
 
-Use Windows x64 with the built-in .NET Framework 4.x C# compiler, PowerShell and an Android device that permits debugging. Visual Studio is optional. Only the Android share target requires the Android SDK.
+Use Windows x64 with the built-in .NET Framework 4.x C# compiler, [PowerShell 7](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows) and an Android device that permits debugging. Visual Studio is optional. Only the Android share target requires the Android SDK.
 
 ## 1　Build the Windows app
 

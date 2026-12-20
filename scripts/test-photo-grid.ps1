@@ -24,9 +24,11 @@ try{
         $mode=if($Desktop){'desktop'}else{'grid'}
         & $file $path $tmp $mode
         if($LASTEXITCODE){throw 'Grid runner failed'}
+        Write-Output "Grid runner exited ($mode)."
     }
 }finally{
     $actual=(Resolve-Path -LiteralPath $tmp).Path
     if($actual -ne $tmp -or (Split-Path $actual -Parent).TrimEnd('\') -ne [IO.Path]::GetTempPath().TrimEnd('\')){throw 'Unexpected probe path'}
     Remove-Item -LiteralPath $actual -Recurse -Force
+    Write-Output 'Image fixture directory removed.'
 }

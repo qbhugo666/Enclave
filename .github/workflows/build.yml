@@ -5,6 +5,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v5
@@ -15,6 +16,7 @@ jobs:
         run: |
           & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "platforms;android-35" "build-tools;35.0.0"
       - name: Verify dependencies and build
+        id: build
         shell: pwsh
         run: ./scripts/prepare-android.ps1
       - name: Build optional Android share target
@@ -23,15 +25,21 @@ jobs:
       - name: Test
         shell: pwsh
         run: ./scripts/test.ps1
-      - name: Android pointer and image handoff (simulated)
+      - name: Android pointer routing (simulated)
         shell: pwsh
-        run: |
-          $app = (Resolve-Path -LiteralPath 'artifacts/build/飞地Enclave.exe').Path
-          ./scripts/test-photo-grid.ps1 -Frontend $app
-          ./scripts/test-photo-grid.ps1 -Frontend $app -Desktop
+        timeout-minutes: 2
+        run: ./scripts/test-photo-grid.ps1 -Frontend 'artifacts/build/飞地Enclave.exe'
+      - name: Android image handoff (simulated)
+        shell: pwsh
+        timeout-minutes: 2
+        run: ./scripts/test-photo-grid.ps1 -Frontend 'artifacts/build/飞地Enclave.exe' -Desktop
       - name: Runtime handoff
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
+        timeout-minutes: 3
         run: ./scripts/test-runtime.ps1 -Frontend 'artifacts/build/飞地Enclave.exe' -Samples 1
       - name: iPhone connection and local preview protocol
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
+        timeout-minutes: 5
         run: ./scripts/test-ios-reconnect.ps1 -Dotnet (Get-Command dotnet.exe).Source -Frontend 'artifacts/build/飞地Enclave.exe'

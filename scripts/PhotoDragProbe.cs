@@ -13,9 +13,12 @@ public static class PhotoDragProbe {
 #if GRID_RUNNER
     [STAThread] static int Main(string[] args) {
         try{
+            // Surface failures on CI instead of waiting on a WinForms error dialog.
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             var app=Assembly.Load(File.ReadAllBytes(args[0]));
             object device=app.GetType("DeviceTarget").GetMethod("Serial").Invoke(null,new object[]{"GRID_TEST",false});
             Run(app,device,args[1],args[2]=="desktop");
+            Console.WriteLine("Image fixture disposed: "+args[2]);
             return 0;
         }catch(Exception e){Console.Error.WriteLine(e.GetBaseException());return 1;}
     }
@@ -194,6 +197,7 @@ public static class PhotoDragProbe {
                     until(()=>listen.IsCompleted);
                     var work=(Task)Read(host,"photoWork");
                     if(work!=null)until(()=>work.IsCompleted);
+                    Console.WriteLine("Image listener stopped: "+mode);
                 }
             }
         }

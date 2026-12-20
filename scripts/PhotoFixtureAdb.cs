@@ -20,11 +20,11 @@ static class PhotoFixtureAdb {
             if(mode!="send"&&mode!="unsolicited"){
                 // Start the Android drop target only for the matching session.
                 string ticket=args[6].Substring(args[6].LastIndexOf('/')+1);
-                while(!File.Exists("edge-"+ticket))System.Threading.Thread.Sleep(5);
+                if(!WaitForSignal("edge-"+ticket))return 8;
                 Console.WriteLine("EDGE");
-                while(!File.Exists("hold"))System.Threading.Thread.Sleep(5);
+                if(!WaitForSignal("hold"))return 8;
                 if(mode!="nolift")Console.WriteLine("LIFT");
-                while(!File.Exists("release"))System.Threading.Thread.Sleep(5);
+                if(!WaitForSignal("release"))return 8;
             }
             Console.WriteLine((mode=="send"?"SHARE ":"DROP ")+uid);
             Console.WriteLine("END");
@@ -41,6 +41,15 @@ static class PhotoFixtureAdb {
         }
         Int32BE(stream,0);using(var sha=SHA256.Create()){stream.Write(sha.ComputeHash(data),0,32);}
         return 0;
+    }
+    // A failed parent must not strand this disposable mock with inherited streams.
+    static bool WaitForSignal(string path){
+        var watch=System.Diagnostics.Stopwatch.StartNew();
+        while(!File.Exists(path)){
+            if(watch.ElapsedMilliseconds>15000)return false;
+            System.Threading.Thread.Sleep(5);
+        }
+        return true;
     }
     static int Main(string[] args){
         if(args.Length<3||args[0]!="-s"||args[1]!="GRID_TEST")return 2;

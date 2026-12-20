@@ -49,7 +49,7 @@
 
 ## 从源码启动
 
-在 Windows x64 上安装 [Git](https://git-scm.com/downloads/win)，打开 PowerShell。也可以直接[下载并解压源码](https://github.com/qbhugo666/Enclave/archive/refs/heads/main.zip)，在解压后的目录执行最后两行。
+在 Windows x64 上安装 [Git](https://git-scm.com/downloads/win)，打开 [PowerShell 7](https://learn.microsoft.com/zh-cn/powershell/scripting/install/install-powershell-on-windows)。也可以直接[下载并解压源码](https://github.com/qbhugo666/Enclave/archive/refs/heads/main.zip)，在解压后的目录执行最后两行。
 
 ```powershell
 git clone https://github.com/qbhugo666/Enclave.git
